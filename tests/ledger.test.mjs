@@ -75,8 +75,8 @@ test('shiftMonth über Jahresgrenze', () => {
 
 test('CSV-Export', () => {
   const csv = L.toCsv([exp(1001, 'p1', undefined, { note: 'Markt "Bio"' })],
-    [{ id: 'p1', name: 'Simon' }, { id: 'p2', name: 'Anna' }], [{ id: 'lebensmittel', name: 'Lebensmittel' }]);
-  assert.match(csv, /"2026-11-10";"Ausgabe";"Lebensmittel";"Markt ""Bio""";"10,01";"";"";"";"Simon";"5,01";"5,00"/);
+    [{ id: 'p1', name: 'Alex' }, { id: 'p2', name: 'Sam' }], [{ id: 'lebensmittel', name: 'Lebensmittel' }]);
+  assert.match(csv, /"2026-11-10";"Ausgabe";"Lebensmittel";"Markt ""Bio""";"10,01";"";"";"";"Alex";"5,01";"5,00"/);
 });
 
 test('Codec: Klartext-Rundreise und Erkennung verschlüsselter Dateien', async () => {

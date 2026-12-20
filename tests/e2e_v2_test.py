@@ -4,7 +4,8 @@ Einladungslink, Angriffe mit präparierten Dateien.
 Aufruf: python3 tests/e2e_v2_test.py <app-ordner> <app-v1-ordner oder -> <screenshot-ordner>
 Mit "-" statt eines v1-Ordners wird der Umstiegstest übersprungen und der Haushalt direkt in v2 angelegt.
 """
-import base64, hashlib, json, re, sys, threading, http.server, os
+import base64, datetime, hashlib, json, re, sys, threading, http.server, os
+TODAY = datetime.date.today().isoformat()
 from urllib.parse import urlparse, unquote
 from playwright.sync_api import sync_playwright, expect
 
@@ -13,9 +14,9 @@ APP_V1 = None if sys.argv[2] == "-" else os.path.abspath(sys.argv[2])
 os.makedirs(SHOTS, exist_ok=True)
 PORT = 8766
 ORIGIN = f"http://127.0.0.1:{PORT}"
-T_HOME = "github_pat_home_simon_0001"
+T_HOME = "github_pat_home_owner_0001"
 T_TRIP = "github_pat_trip_group_0002"
-TOKENS = {T_HOME: {"haushalt-daten"}, T_TRIP: {"japan-2027"}}
+TOKENS = {T_HOME: {"haushalt-daten"}, T_TRIP: {"reise-2027"}}
 SERVE = {"dir": APP_V1 or APP_V2}
 
 
@@ -28,7 +29,7 @@ class Repo:
         return hashlib.sha1(text.encode()).hexdigest()
 
 
-repos = {"haushalt-daten": Repo(), "japan-2027": Repo()}
+repos = {"haushalt-daten": Repo(), "reise-2027": Repo()}
 state = {"offline": False}
 CORS = {"access-control-allow-origin": "*", "access-control-allow-headers": "*",
         "access-control-allow-methods": "GET,PUT,DELETE,OPTIONS", "content-type": "application/json"}
@@ -159,17 +160,17 @@ with sync_playwright() as p:
     browser = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
 
     # ===== 1. Version 1 anlegen, dann auf Version 2 umsteigen =====
-    ctxS, S = new_device(browser, "Simon")
+    ctxS, S = new_device(browser, "Alex")
     S.goto(f"{ORIGIN}/")
     if APP_V1:
         S.fill("#owner", "org"); S.fill("#repo", "haushalt-daten"); S.fill("#token", T_HOME)
         S.click("#connectForm button[type=submit]")
-        S.fill("#n1", "Simon"); S.fill("#n2", "Anna")
+        S.fill("#n1", "Alex"); S.fill("#n2", "Sam")
         S.click("#initForm button[type=submit]")
     else:
         S.fill("#glabel", "Haushalt"); S.fill("#owner", "org"); S.fill("#repo", "haushalt-daten"); S.fill("#token", T_HOME)
         S.click("#connectForm button[type=submit]")
-        S.fill("#iname", "Haushalt"); S.fill("#n1", "Simon"); S.fill("#nOthers", "Anna")
+        S.fill("#iname", "Haushalt"); S.fill("#n1", "Alex"); S.fill("#nOthers", "Sam")
         S.click("#initForm button[type=submit]")
     S.fill("#amount", "42,50")
     S.click('[data-action="cat"][data-id="lebensmittel"]')
@@ -188,17 +189,17 @@ with sync_playwright() as p:
     # ===== 2. Reisegruppe mit 12 Personen anlegen =====
     S.click("#title")
     S.click('summary:has-text("eigenem Token")')
-    S.fill("#glabel", ""); S.fill("#owner", "org"); S.fill("#repo", "japan-2027"); S.fill("#token", T_TRIP)
+    S.fill("#glabel", ""); S.fill("#owner", "org"); S.fill("#repo", "reise-2027"); S.fill("#token", T_TRIP)
     S.click("#connectForm button[type=submit]")
     expect(S.locator("#initForm")).to_be_visible()
-    S.fill("#iname", "Japan 2027")
+    S.fill("#iname", "Reise 2027")
     S.select_option("#ipreset", "reise")
-    S.fill("#n1", "Simon")
-    S.fill("#nOthers", "Anna, Ben, Carla, Dana, Emil, Finn, Greta, Hugo, Ida, Jan, Kim")
+    S.fill("#n1", "Alex")
+    S.fill("#nOthers", "Sam, Ben, Carla, Dana, Emil, Finn, Greta, Hugo, Ida, Jan, Kim")
     S.screenshot(path=f"{SHOTS}/v2_01_init.png", full_page=True)
     S.click("#initForm button[type=submit]")
-    expect(S.locator("#title")).to_contain_text("Japan 2027")
-    cfg = json.loads(repos["japan-2027"].files["config.json"])
+    expect(S.locator("#title")).to_contain_text("Reise 2027")
+    cfg = json.loads(repos["reise-2027"].files["config.json"])
     assert len(cfg["people"]) == 12 and cfg["schema"] == 2
 
     # Yen-Ausgabe für alle, Kurs von Hand
@@ -207,24 +208,24 @@ with sync_playwright() as p:
     S.fill("#amount", "12.340")
     expect(S.locator("#conv")).to_have_text(re.compile(r"75,94"))
     S.click('[data-action="cat"][data-id="essen"]')
-    S.fill("#note", "Ramen für alle")
+    S.fill("#note", "Abendessen für alle")
     S.screenshot(path=f"{SHOTS}/v2_02_capture_jpy.png", full_page=True)
     S.click("#entryForm button[type=submit]")
     wait_synced(S)
-    e = list(entries("japan-2027").values())[0]
+    e = list(entries("reise-2027").values())[0]
     assert e["amount"] == 7594 and e["original"] == {"currency": "JPY", "amount": 12340, "rate": 162.5}, e
     assert len([w for w in e["split"].values() if w > 0]) == 12
-    assert json.loads(repos["japan-2027"].files["config.json"])["rates"] == {"JPY": 162.5}
+    assert json.loads(repos["reise-2027"].files["config.json"])["rates"] == {"JPY": 162.5}
 
     # Kurs holen (EZB, simuliert) – Formular behält Währung
     S.click('[data-action="fetchRate"]')
     expect(S.locator("#rate")).to_have_value("163,2")
 
-    # Ausgabe nur für 4 Personen, Anna doppelt gewichtet
+    # Ausgabe nur für 4 Personen, Sam doppelt gewichtet
     S.click('[data-action="allPeople"][data-on="0"]')
     add_expense(S, "8000", "tickets", "Museum", toggle=("p1", "p2", "p3", "p4"), weights={"p2": 2})
     wait_synced(S)
-    museum = [x for x in entries("japan-2027").values() if x["note"] == "Museum"][0]
+    museum = [x for x in entries("reise-2027").values() if x["note"] == "Museum"][0]
     assert museum["split"]["p2"] == 2 and museum["split"]["p1"] == 1 and museum["split"]["p5"] == 0, museum["split"]
 
     # ===== 3. Einladungslink, Beitritt von Ben und einer neuen Person =====
@@ -236,19 +237,19 @@ with sync_playwright() as p:
     assert T_TRIP not in link  # base64-kodiert, nicht im Klartext
     print("Einladungslink:", link[:60] + "…")
 
-    assert json.loads(repos["japan-2027"].files["config.json"])["rates"] == {"JPY": 162.5}  # Kurs-Abruf ändert Gruppenkurs nicht
+    assert json.loads(repos["reise-2027"].files["config.json"])["rates"] == {"JPY": 162.5}  # Kurs-Abruf ändert Gruppenkurs nicht
     ctxB, B = new_device(browser, "Ben")
     B.goto(link)
-    expect(B.locator(".card.invite")).to_contain_text("Japan 2027")
+    expect(B.locator(".card.invite")).to_contain_text("Reise 2027")
     assert "#join" not in B.url, "Schlüssel bleibt in der Adresszeile"
     B.screenshot(path=f"{SHOTS}/v2_03_invite.png", full_page=True)
     B.click('[data-action="joinInvite"]')
     expect(B.locator("#meSelect")).to_be_visible()
     B.select_option("#meSelect", "p3")
-    add_expense(B, "60000", "unterkunft", "Ryokan", paid="p3", currency="JPY")
+    add_expense(B, "60000", "unterkunft", "Hotel", paid="p3", currency="JPY")
     wait_synced(B)
-    ryokan = [x for x in entries("japan-2027").values() if x["note"] == "Ryokan"][0]
-    assert ryokan["paid_by"] == "p3" and ryokan["original"]["rate"] == 162.5, ryokan  # Gruppenkurs als Vorschlag
+    hotel = [x for x in entries("reise-2027").values() if x["note"] == "Hotel"][0]
+    assert hotel["paid_by"] == "p3" and hotel["original"]["rate"] == 162.5, hotel  # Gruppenkurs als Vorschlag
 
     ctxZ, Z = new_device(browser, "Zoe")
     Z.goto(link)
@@ -256,7 +257,7 @@ with sync_playwright() as p:
     Z.fill("#newMe", "Zoe")
     Z.click("#addMeForm button[type=submit]")
     wait_synced(Z)
-    cfg = json.loads(repos["japan-2027"].files["config.json"])
+    cfg = json.loads(repos["reise-2027"].files["config.json"])
     assert cfg["people"][-1] == {"id": "p13", "name": "Zoe"}, cfg["people"][-1]
     assert cfg["rates"] == {"JPY": 162.5}  # Zoes Config-Änderung hat nichts überschrieben
 
@@ -278,17 +279,17 @@ with sync_playwright() as p:
     print(f"Ausgleich: {n_transfers} Zahlungen vorgeschlagen, eine gebucht")
 
     # ===== 5. Angriff: präparierte Dateien direkt ins Repo schreiben =====
-    trip = repos["japan-2027"]
+    trip = repos["reise-2027"]
     xss = '<img src=x onerror="window.__pwned=1">'
     trip.files["entries/2027/04/20270401T000000Z-p3-aaaaaa.json"] = json.dumps({  # gültig, aber HTML im Text
-        "schema": 2, "type": "expense", "date": "2026-11-20", "amount": 100, "category": "essen",
+        "schema": 2, "type": "expense", "date": TODAY, "amount": 100, "category": "essen",
         "note": xss, "paid_by": "p3", "split": {"p3": 1}})
     trip.files["entries/2027/04/20270401T000001Z-p3-bbbbbb.json"] = json.dumps({  # Payload im Split
-        "schema": 2, "type": "expense", "date": "2026-11-20", "amount": 100, "category": "essen",
+        "schema": 2, "type": "expense", "date": TODAY, "amount": 100, "category": "essen",
         "note": "x", "paid_by": "p3", "split": {"p3": '50"><img src=x onerror="window.__pwned=2">'}})
     trip.files["entries/2027/04/20270401T000002Z-p3-cccccc.json"] = "{kaputt"
     trip.files["entries/2027/04/20270401T000003Z-p3-dddddd.json"] = json.dumps({  # Prototype-Pollution-Versuch
-        "__proto__": {"polluted": 1}, "schema": 2, "type": "expense", "date": "2026-11-20", "amount": 5,
+        "__proto__": {"polluted": 1}, "schema": 2, "type": "expense", "date": TODAY, "amount": 5,
         "category": "essen", "note": "proto", "paid_by": "p3", "split": {"p3": 1}})
     c = json.loads(trip.files["config.json"])
     c["people"][2]["name"] = '<script>window.__pwned=3</script>Ben'
@@ -339,7 +340,7 @@ with sync_playwright() as p:
     expect(S.locator(".person")).to_have_count(0)  # Paar-Modus
     expect(S.locator('[data-action="mode"]')).to_have_count(4)
     S.click("#title")
-    S.click('[data-action="switchGroup"]:has-text("Japan")')
+    S.click('[data-action="switchGroup"]:has-text("Reise")')
     expect(S.locator(".person")).to_have_count(13)
     S.screenshot(path=f"{SHOTS}/v2_06_capture_people.png", full_page=True)
 
@@ -355,7 +356,7 @@ with sync_playwright() as p:
     expect(S.locator("#sync")).to_contain_text("1 wartend")
     state["offline"] = False
     S.click('[data-action="sync"]'); wait_synced(S)
-    assert any(x["note"] == "Bus offline" for x in entries("japan-2027").values())
+    assert any(x["note"] == "Bus offline" for x in entries("reise-2027").values())
 
     S.click('[data-tab="list"]')
     S.screenshot(path=f"{SHOTS}/v2_07_list.png", full_page=True)

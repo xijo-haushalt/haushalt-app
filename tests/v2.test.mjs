@@ -43,13 +43,13 @@ test('Währungen', () => {
 });
 
 const goodCfg = {
-  schema: 2, name: 'Japan', currency: 'EUR',
-  people: [{ id: 'p1', name: 'Simon' }, { id: 'p2', name: 'Anna' }],
+  schema: 2, name: 'Reise', currency: 'EUR',
+  people: [{ id: 'p1', name: 'Alex' }, { id: 'p2', name: 'Sam' }],
   categories: [{ id: 'essen', icon: '🍜', name: 'Essen', archived: false }],
   rates: { JPY: 162.5 }, encryption: null,
 };
 const goodEntry = {
-  schema: 2, type: 'expense', date: '2027-04-02', amount: 7594, category: 'essen', note: 'Ramen',
+  schema: 2, type: 'expense', date: '2027-04-02', amount: 7594, category: 'essen', note: 'Abendessen',
   paid_by: 'p1', split: { p1: 1, p2: 1 }, original: { currency: 'JPY', amount: 12340, rate: 162.5 },
   created_at: '2027-04-02T10:00:00.000Z', created_by: 'p1',
 };

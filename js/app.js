@@ -557,7 +557,7 @@ function renderGroups(view) {
     <summary><h2>Gruppe mit eigenem Token verbinden</h2></summary>
     <form id="connectForm" autocomplete="off">
       <label class="field">Name der Gruppe auf diesem Gerät<input type="text" id="glabel" maxlength="60" placeholder="z. B. Haushalt"></label>
-      <label class="field">GitHub-Organisation<input type="text" id="owner" placeholder="z. B. maier-haushalt" autocapitalize="none"></label>
+      <label class="field">GitHub-Organisation<input type="text" id="owner" placeholder="z. B. meine-organisation" autocapitalize="none"></label>
       <label class="field">Daten-Repo<input type="text" id="repo" placeholder="z. B. haushalt-daten" autocapitalize="none"></label>
       <label class="field">Token<input type="password" id="token" placeholder="github_pat_…" autocapitalize="none"></label>
       <p class="hint">Fine-grained Token, nur für dieses Repo, „Contents: Read and write“. Ein leeres Repo wird anschließend eingerichtet.</p>
@@ -577,11 +577,11 @@ function initForm() {
   return `<form class="card" id="initForm">
     <h2>Neues Daten-Repo einrichten</h2>
     <p class="hint">Das Repo ist leer. Einmalig einrichten – das macht nur eine Person.</p>
-    <label class="field">Name der Gruppe<input type="text" id="iname" maxlength="60" required placeholder="z. B. Japan 2027"></label>
+    <label class="field">Name der Gruppe<input type="text" id="iname" maxlength="60" required placeholder="z. B. Reise 2027"></label>
     <label class="field">Art<select id="ipreset"><option value="haushalt">Haushalt (Kategorien für Alltag)</option><option value="reise">Reise / Veranstaltung</option></select></label>
     <label class="field">Abrechnungswährung<select id="icur">${[...new Set(['EUR', ...COMMON_CURRENCIES])].map((c) => `<option ${c === 'EUR' ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
     <label class="field">Dein Name<input type="text" id="n1" maxlength="60" required></label>
-    <label class="field">Weitere Personen (optional, mit Komma getrennt)<input type="text" id="nOthers" placeholder="Anna, Ben, Carla"></label>
+    <label class="field">Weitere Personen (optional, mit Komma getrennt)<input type="text" id="nOthers" placeholder="Sam, Ben, Carla"></label>
     <p class="hint">Weitere Personen können sich auch selbst eintragen, wenn sie über den Einladungslink beitreten.</p>
     <button class="btn primary" type="submit">Einrichten</button>
   </form>`;

@@ -6,7 +6,7 @@ Die App ist eine Web-App (PWA) auf GitHub Pages. Jede Abrechnungsgruppe hat ihr 
 GitHub-Repo, eine JSON-Datei pro Buchung. Kosten: keine.
 
 **Funktionen**
-- **Mehrere Abrechnungsgruppen** auf einem Gerät, z. B. „Haushalt“ und „Japan 2027“. Wechsel über den Titel oben.
+- **Mehrere Abrechnungsgruppen** auf einem Gerät, z. B. „Haushalt“ und „Reise 2027“. Wechsel über den Titel oben.
 - **Erfassen in Sekunden:** Betrag, Kategorie, Notiz, Datum, wer bezahlt hat, für wen
   - zu zweit: 50/50, nur eine Person, andere Quote
   - in Gruppen: Personen an- und abwählen, optional Gewichte (z. B. Paar = 2×)
@@ -33,7 +33,7 @@ gemeinsamen Organisation.
 
 1. Beide brauchen einen GitHub-Account (kostenlos).
 2. Eine Person legt die Organisation an: Profilbild → *Your organizations* → *New organization* → **Free**,
-   Name z. B. `maier-haushalt`.
+   Name z. B. `meine-organisation`.
 3. **Wichtig:** Organisation → *Settings* → *Member privileges* → *Base permissions* auf **No permission**.
    Sonst kann jedes Mitglied über die GitHub-Webseite alle privaten Repos der Organisation lesen.
 4. Organisation → *People* → *Invite member*: Partner/in einladen. Danach unter *Repositories* →
@@ -50,7 +50,7 @@ gemeinsamen Organisation.
 1. *New repository* → `haushalt-app`, *Public*, „Add a README“ anhaken.
 2. *Add file* → *Upload files* → alle Dateien und Ordner dieses Ordners hineinziehen → *Commit changes*.
 3. *Settings* → *Pages* → Source *Deploy from a branch*, Branch `main`, Ordner `/ (root)` → *Save*.
-4. Nach ein bis zwei Minuten läuft die App unter `https://maier-haushalt.github.io/haushalt-app/`.
+4. Nach ein bis zwei Minuten läuft die App unter `https://meine-organisation.github.io/haushalt-app/`.
 
 Das App-Repo muss öffentlich sein, weil GitHub Pages bei privaten Repos im Free-Plan nicht
 verfügbar ist. Es enthält nur Programmcode.
@@ -83,12 +83,12 @@ Organisation → *Settings → Personal access tokens → Pending requests* gene
 Die Mitreisenden brauchen **keinen** GitHub-Account. Sie bekommen einen Einladungslink mit einem
 Gruppen-Token, der nur dieses eine Repo öffnet.
 
-1. In der Organisation ein neues **privates** Repo anlegen, z. B. `japan-2027`.
+1. In der Organisation ein neues **privates** Repo anlegen, z. B. `reise-2027`.
 2. Einen **neuen** fine-grained Token erstellen wie oben, aber:
-   - Name z. B. „Gruppe Japan 2027“
-   - *Only select repositories* → **nur** `japan-2027`
+   - Name z. B. „Gruppe Reise 2027“
+   - *Only select repositories* → **nur** `reise-2027`
    - **Expiration:** kurz nach dem geplanten Abrechnungsende (z. B. Reise + 1 Monat)
-3. In der App: Titel oben antippen → *Gruppe mit eigenem Token verbinden* → Repo `japan-2027`,
+3. In der App: Titel oben antippen → *Gruppe mit eigenem Token verbinden* → Repo `reise-2027`,
    den Gruppen-Token → *Verbinden* → einrichten mit Art *Reise / Veranstaltung*.
    Die Namen der anderen kann man gleich eintragen (mit Komma), sie können sich aber auch selbst hinzufügen.
 4. *Setup* → **Einladungslink teilen** → per Messenger an die Gruppe schicken.
@@ -162,8 +162,8 @@ entries/2027/04/20270402T100000Z-p1-a7k2c9.json
 
 ```json
 {
-  "schema": 2, "name": "Japan 2027", "currency": "EUR",
-  "people": [{ "id": "p1", "name": "Simon" }, { "id": "p2", "name": "Anna" }],
+  "schema": 2, "name": "Reise 2027", "currency": "EUR",
+  "people": [{ "id": "p1", "name": "Alex" }, { "id": "p2", "name": "Sam" }],
   "categories": [{ "id": "essen", "icon": "🍜", "name": "Essen & Trinken", "archived": false }],
   "rates": { "JPY": 162.5 },
   "encryption": null
@@ -177,7 +177,7 @@ Eine Buchung:
   "schema": 2, "type": "expense", "date": "2027-04-02",
   "amount": 7594,
   "original": { "currency": "JPY", "amount": 12340, "rate": 162.5 },
-  "category": "essen", "note": "Ramen", "paid_by": "p1",
+  "category": "essen", "note": "Abendessen", "paid_by": "p1",
   "split": { "p1": 1, "p2": 2, "p3": 0 },
   "created_at": "2027-04-02T10:00:00.000Z", "created_by": "p1"
 }
@@ -208,7 +208,7 @@ Repo aus einem Backup wiederherstellen (in einem leeren Klon des Daten-Repos, da
 
 ```python
 import json, pathlib
-backup = json.loads(pathlib.Path("japan-2027-backup-2027-04-20.json").read_text(encoding="utf-8"))
+backup = json.loads(pathlib.Path("reise-2027-backup-2027-04-20.json").read_text(encoding="utf-8"))
 for path, obj in backup["files"].items():
     p = pathlib.Path(path); p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
